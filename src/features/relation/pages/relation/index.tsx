@@ -1,7 +1,11 @@
 import { Container, IconButton, Tooltip, Typography } from '@mui/material';
-import { useRelationPage } from './hooks/useRelationPage';
+import {
+  isIncomingFriendRequest,
+  useRelationPage,
+} from './hooks/useRelationPage';
+import type { Relation } from '../../../../shared/infra/services/relation/interface';
 import { DataGrid, type GridColDef } from '@mui/x-data-grid';
-import { Block, Person, Verified } from '@mui/icons-material';
+import { Block, Person, Verified, Close } from '@mui/icons-material';
 
 export const RelationPage = () => {
   const { state, actions } = useRelationPage();
@@ -38,7 +42,7 @@ export const RelationPage = () => {
     },
   ];
 
-  const pendingRelationColumns: GridColDef[] = [
+  const pendingRelationColumns: GridColDef<Relation>[] = [
     { field: 'FromProfileName', headerName: 'Name', flex: 1, minWidth: 150 },
     { field: 'Type', headerName: 'Type', flex: 1, minWidth: 100 },
     { field: 'Status', headerName: 'Status', flex: 2, minWidth: 250 },
@@ -47,19 +51,37 @@ export const RelationPage = () => {
       field: 'actions',
       headerName: 'Actions',
       flex: 1,
+      minWidth: 180,
       sortable: false,
       filterable: false,
       renderCell: (params) => (
         <>
           <Tooltip title="Accept Profile">
             <IconButton
+              disabled={state.rejectingIds.includes(params.row.FromID)}
               onClick={() => actions.acceptFriendRequest(params.row.FromID)}
             >
               <Verified color="success" />
             </IconButton>
           </Tooltip>
+          {isIncomingFriendRequest(params.row, state.selfId) && (
+            <Tooltip title="Recusar pedido de amizade">
+              <span>
+                <IconButton
+                  aria-label="Recusar pedido de amizade"
+                  disabled={state.rejectingIds.includes(params.row.FromID)}
+                  onClick={() => actions.rejectFriendRequest(params.row)}
+                >
+                  <Close color="error" />
+                </IconButton>
+              </span>
+            </Tooltip>
+          )}
           <Tooltip title="Block">
-            <IconButton onClick={() => actions.blockAction(params.row.FromID)}>
+            <IconButton
+              disabled={state.rejectingIds.includes(params.row.FromID)}
+              onClick={() => actions.blockAction(params.row.FromID)}
+            >
               <Block color="error" />
             </IconButton>
           </Tooltip>

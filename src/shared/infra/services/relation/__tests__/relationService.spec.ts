@@ -7,6 +7,7 @@ import {
   getAllRelationsByUser,
   getRecommendationsByProfile,
   requestFriendShip,
+  rejectRelationRequest,
 } from '../relationService';
 import type { Relation, RelationsResponse } from '../interface';
 
@@ -69,7 +70,7 @@ describe('recommendationService test', () => {
       const validReturn: RelationsResponse = {
         Data: [
           {
-            FromId: fromId,
+            FromID: fromId,
             ToID: toId,
             Type: 'FRIEND',
             Status: 'PENDING',
@@ -108,7 +109,7 @@ describe('recommendationService test', () => {
       const toId: number = 2;
       const mockApiPost = relationApi.post as Mock;
       const validReturn: Relation = {
-        FromId: fromId,
+        FromID: fromId,
         ToID: toId,
         Type: 'BLOCK',
         FromProfileName: 'akira',
@@ -138,7 +139,7 @@ describe('recommendationService test', () => {
       const validReturn = [
         {
           relation: {
-            FromId: id,
+            FromID: id,
             TargetId: 25,
             RelationType: 'BLOCK',
             Status: 'ACCEPTED',
@@ -166,7 +167,7 @@ describe('recommendationService test', () => {
       const id = 1;
       const mockRelations: Relation[] = [
         {
-          FromId: 2,
+          FromID: 2,
           ToID: id,
           Type: 'FRIEND',
           Status: 'PENDING',
@@ -191,12 +192,48 @@ describe('recommendationService test', () => {
     });
   });
 
+  it('handles an empty pending list without mistaking error bodies for empty results', async () => {
+    vi.mocked(relationApi.get).mockResolvedValueOnce({
+      data: { relations: null },
+    });
+    await expect(getAllPendingRelationsByUser(17)).resolves.toEqual([]);
+    vi.mocked(relationApi.get).mockResolvedValueOnce({
+      data: { error: 'invalid cookie' },
+    });
+    await expect(getAllPendingRelationsByUser(17)).rejects.toThrow();
+  });
+
+  describe('rejectRelationRequest', () => {
+    it('calls the directed endpoint and accepts a bodyless 204', async () => {
+      vi.mocked(relationApi.patch).mockResolvedValueOnce({ status: 204 });
+      await expect(rejectRelationRequest(17, 42)).resolves.toBeUndefined();
+      expect(relationApi.patch).toHaveBeenCalledWith(
+        '/relation/reject/42/17',
+        {},
+      );
+    });
+
+    it('does not treat an unexpected 200 response as confirmation', async () => {
+      vi.mocked(relationApi.patch).mockResolvedValueOnce({
+        status: 200,
+        data: { error: 'invalid cookie' },
+      });
+      await expect(rejectRelationRequest(17, 42)).rejects.toThrow();
+    });
+
+    it('propagates a failed request', async () => {
+      const error = new Error('network unavailable');
+      vi.mocked(relationApi.patch).mockRejectedValueOnce(error);
+      await expect(rejectRelationRequest(17, 42)).rejects.toBe(error);
+    });
+  });
+
   describe('acceptRelationRequest', () => {
     it('should accept relation request', async () => {
       const id = 1;
       const fromId = 2;
       const mockRelation: Relation = {
-        FromId: fromId,
+        FromID: fromId,
         ToID: id,
         Type: 'FRIEND',
         Status: 'ACCEPTED',
@@ -226,7 +263,7 @@ describe('recommendationService test', () => {
       const fromId = 1;
       const toId = 2;
       const mockRelation: Relation = {
-        FromId: fromId,
+        FromID: fromId,
         ToID: toId,
         Type: 'FRIEND',
         Status: 'ACCEPTED',

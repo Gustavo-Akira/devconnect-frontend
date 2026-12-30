@@ -104,7 +104,7 @@ describe('useOtherProfilePage', () => {
     };
 
     const mockRelation: Relation = {
-      FromId: 10,
+      FromID: 10,
       ToID: 1,
       Type: 'FRIEND',
       Status: 'ACCEPTED',
@@ -233,7 +233,7 @@ describe('useOtherProfilePage', () => {
       );
 
       const newRelation = {
-        FromId: 10,
+        FromID: 10,
         ToID: 1,
         Status: 'PENDING',
         Type: 'FRIEND',
@@ -257,7 +257,7 @@ describe('useOtherProfilePage', () => {
     });
     it('should accept relation request when status is PENDING and user is target', async () => {
       const pendingRelation: Relation = {
-        FromId: 1,
+        FromID: 1,
         ToID: 10,
         Status: 'PENDING',
         Type: 'FRIEND',
@@ -285,7 +285,7 @@ describe('useOtherProfilePage', () => {
 
     it('should block user when relation is ACCEPTED', async () => {
       const acceptedRelation: Relation = {
-        FromId: 10,
+        FromID: 10,
         ToID: 1,
         Status: 'ACCEPTED',
         Type: 'FRIEND',
@@ -316,7 +316,7 @@ describe('useOtherProfilePage', () => {
     });
     it('should do nothing when relation type is BLOCK', async () => {
       const blockedRelation: Relation = {
-        FromId: 10,
+        FromID: 10,
         ToID: 1,
         Status: 'ACCEPTED',
         Type: 'BLOCK',
