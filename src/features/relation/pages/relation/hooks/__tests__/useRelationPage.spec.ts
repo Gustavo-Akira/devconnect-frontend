@@ -53,7 +53,7 @@ describe('useRelationPage', () => {
   const mockRelations: RelationsResponse = {
     Data: [
       {
-        FromId: 1,
+        FromID: 1,
         ToID: 2,
         FromProfileName: 'user1',
         ToProfileName: 'user2',
@@ -81,7 +81,7 @@ describe('useRelationPage', () => {
 
     vi.mocked(getAllRelationsByUser).mockResolvedValue(mockRelations);
     vi.mocked(blockUser).mockResolvedValue({
-      FromId: 1,
+      FromID: 1,
       ToID: 2,
       FromProfileName: 'user1',
       ToProfileName: 'user2',
@@ -91,7 +91,7 @@ describe('useRelationPage', () => {
 
     vi.mocked(getAllPendingRelationsByUser).mockResolvedValue([]);
     vi.mocked(acceptRelationRequest).mockResolvedValue({
-      FromId: 0,
+      FromID: 0,
       ToID: 0,
       FromProfileName: '',
       ToProfileName: '',

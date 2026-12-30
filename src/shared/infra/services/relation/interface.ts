@@ -13,7 +13,7 @@ export type RelationRequest = {
 };
 
 export type Relation = {
-  FromId: number;
+  FromID: number;
   ToID: number;
   FromProfileName: string;
   ToProfileName: string;

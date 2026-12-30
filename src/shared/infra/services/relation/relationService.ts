@@ -40,10 +40,13 @@ export const getAllRelationsByUser = async (id: number, page?: number) => {
 
 export const getAllPendingRelationsByUser = async (id: number) => {
   try {
-    const { data } = await relationApi.get<{ relations: Relation[] }>(
+    const { data } = await relationApi.get<{ relations: Relation[] | null }>(
       `/relation/pending/${id}`,
     );
-    return data.relations;
+    if (data.relations !== null && !Array.isArray(data.relations)) {
+      throw new Error('Unexpected pending relationships response');
+    }
+    return data.relations ?? [];
   } catch (error) {
     console.error(error);
     throw error;
@@ -110,5 +113,18 @@ export const getRelationByFromIdAndToId = async (
       toId,
     );
     throw error;
+  }
+};
+
+export const rejectRelationRequest = async (
+  id: number,
+  fromId: number,
+): Promise<void> => {
+  const response = await relationApi.patch(
+    `/relation/reject/${fromId}/${id}`,
+    {},
+  );
+  if (response.status !== 204) {
+    throw new Error('Unexpected response when rejecting friendship');
   }
 };
